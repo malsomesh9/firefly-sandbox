@@ -41,6 +41,12 @@ export const MiddlePane = () => {
   const [codeBlock, setCodeBlock] = useState<string>('');
 
   useEffect(() => {
+    let cancelled = false;
+
+    // Reset state when form changes to avoid showing stale code
+    setTemplate('');
+    setCodeBlock('');
+
     if (formID === TUTORIAL_FORMS.DEPLOY_CONTRACT) {
       setCodeBlock(`/*\n${t('followStepsInInstructions')}\n*/`);
       setApiResponse({});
@@ -50,12 +56,18 @@ export const MiddlePane = () => {
     categoryID &&
       formID &&
       fetchCatcher(SDK_PATHS.template(categoryID, formID, isBlob))
-        .then((template: string) => {
-          setTemplate(template);
+        .then((fetchedTemplate: string) => {
+          if (!cancelled && fetchedTemplate) {
+            setTemplate(fetchedTemplate);
+          }
         })
         .catch((e) => {
           reportFetchError(e);
         });
+
+    return () => {
+      cancelled = true;
+    };
   }, [categoryID, formID, isBlob]);
 
   useEffect(() => {
@@ -75,7 +87,7 @@ export const MiddlePane = () => {
       const codeBlock: string | undefined = getCodeBlock(template);
       codeBlock && setCodeBlock(codeBlock);
     }
-  }, [template, jsonPayload, formID]);
+  }, [template, jsonPayload, formID, categoryID, isBlob]);
 
   const getCodeBlock = (codeTemplate: string) => {
     // Wrap in try/catch to prevent compiling different jsonPayload and template together
