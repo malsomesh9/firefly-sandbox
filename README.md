@@ -39,6 +39,20 @@ npm start
 
 Note: If your Firefly instance is not exposed on port 5000 locally or running remotely, set the env FF_ENDPOINT to the location of your instance.
 
+## Using Claude Code
+
+Start a current Claude Code CLI at the repository root and check `/permissions`
+for the [project rules](.claude/settings.json). Ordinary source reads stay
+available. The rules restrict file tools from reading common secret files and
+request approval for edits, shell commands, web searches, fetches and MCP calls.
+Review the destination and payload before approving, especially for commands
+that use `FF_ENDPOINT` to broadcast messages or submit transactions.
+
+These [permissions](https://code.claude.com/docs/en/permissions) are not a
+network firewall. They don't gate prompts or context sent to the model, and
+approved scripts can read credentials and send data without another prompt.
+Use test accounts and keep real secrets out of the workspace.
+
 ## Git repositories
 
 There are multiple Git repos making up the Hyperledger FireFly project. Some others
